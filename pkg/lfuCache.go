@@ -2,7 +2,6 @@ package pkg
 
 import (
 	"context"
-	"errors"
 	"sync"
 )
 
@@ -25,12 +24,18 @@ func NewLFUCache(capacity int) *LFUCache {
 }
 
 func (c *LFUCache) Get(ctx context.Context, key string) (any, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	default:
+	}
+
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
 	node, ok := c.cache[key]
 	if !ok {
-		return nil, errors.New("not found")
+		return nil, ErrNotFound
 	}
 
 	node.count++
@@ -39,6 +44,12 @@ func (c *LFUCache) Get(ctx context.Context, key string) (any, error) {
 }
 
 func (c *LFUCache) Set(ctx context.Context, key string, value any) error {
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	default:
+	}
+
 	c.mu.Lock()
 	defer c.mu.Unlock()
 

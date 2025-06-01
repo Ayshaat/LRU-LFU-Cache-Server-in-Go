@@ -12,11 +12,14 @@ import (
 	"time"
 )
 
+const (
+	capacity        = 3
+	shutdownTimeout = 5 * time.Second
+)
+
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	const capacity = 3
-	const shutdownTimeout = 5 * time.Second
 	var cacheImpl pkg.Cache = pkg.NewLRUCache(capacity)
 	ds := cache.New(cacheImpl)
 	ctrl := controller.New(ds)

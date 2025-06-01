@@ -2,7 +2,10 @@ package controller
 
 import (
 	"encoding/json"
+	"errors"
 	"homework_4/internal/datasource"
+	"homework_4/model"
+	"homework_4/pkg"
 	"log"
 	"net/http"
 )
@@ -18,10 +21,7 @@ func New(source datasource.Datasource) *Client {
 }
 
 func (c *Client) SetHandler(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Key   string `json:"key"`
-		Value any    `json:"value"`
-	}
+	var req model.SetRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
@@ -46,7 +46,12 @@ func (c *Client) GetHandler(w http.ResponseWriter, r *http.Request) {
 
 	value, err := c.source.Get(r.Context(), key)
 	if err != nil {
-		http.Error(w, "key not found", http.StatusNotFound)
+		if errors.Is(err, pkg.ErrNotFound) {
+			http.Error(w, "Key not found", http.StatusNotFound)
+		} else {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+		}
+
 		return
 	}
 
