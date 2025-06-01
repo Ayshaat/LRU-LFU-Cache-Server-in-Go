@@ -48,9 +48,10 @@ func (c *Client) GetHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, pkg.ErrNotFound) {
 			http.Error(w, "Key not found", http.StatusNotFound)
-		} else {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
 		}
+
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 
 		return
 	}
